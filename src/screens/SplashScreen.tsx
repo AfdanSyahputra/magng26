@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Audio } from 'expo-av'; // <-- Impor modul audio expo-av
+import BrandLogo from '../components/BrandLogo';
+import { GDS_COLORS, GDS_GRADIENTS } from '../theme/colors';
 
 export default function SplashScreen({ navigation }: any) {
   // Nilai animasi untuk Opacity (Fade-In) dan Scale (Memperbesar ukuran logo)
@@ -46,20 +48,43 @@ export default function SplashScreen({ navigation }: any) {
   }, [navigation]);
 
   return (
-    <LinearGradient 
-      colors={['#0b0f19', '#1e1b4b', '#0b0f19']} 
+    <LinearGradient
+      colors={GDS_GRADIENTS.splashBg}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
       style={styles.container}
     >
-      <Animated.Image 
-        source={require('../../assets/logo-gds.png')} 
+      {/* Ambient glow dekoratif */}
+      <View style={styles.orbBlue} />
+      <View style={styles.orbRed} />
+
+      <Animated.View
         style={[
-          styles.logo, 
-          { 
+          styles.brandBlock,
+          {
             opacity: fadeAnim,
-            transform: [{ scale: scaleAnim }] 
-          }
-        ]} 
-      />
+            transform: [{ scale: scaleAnim }],
+          },
+        ]}
+      >
+        <View style={styles.outerHalo}>
+          <BrandLogo size={148} ringWidth={4} style={styles.logoShadow} />
+        </View>
+
+        <Text style={styles.brandTitle}>GDS Network</Text>
+        <Text style={styles.brandSub}>PT Globalriau Data Solusi</Text>
+
+        <LinearGradient
+          colors={GDS_GRADIENTS.brandBtn}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.accentBar}
+        />
+      </Animated.View>
+
+      <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
+        <Text style={styles.footerText}>Infrastruktur Jaringan Modern</Text>
+      </Animated.View>
     </LinearGradient>
   );
 }
@@ -69,10 +94,76 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
   },
-  logo: {
-    width: 280,  
-    height: 280, 
-    resizeMode: 'contain',
+  orbBlue: {
+    position: 'absolute',
+    top: -80,
+    left: -90,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: 'rgba(37, 99, 235, 0.22)',
+  },
+  orbRed: {
+    position: 'absolute',
+    bottom: -90,
+    right: -90,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: 'rgba(220, 38, 38, 0.16)',
+  },
+  brandBlock: {
+    alignItems: 'center',
+  },
+  outerHalo: {
+    width: 178,
+    height: 178,
+    borderRadius: 89,
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  logoShadow: {
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.45,
+    shadowRadius: 24,
+    elevation: 16,
+  },
+  brandTitle: {
+    fontSize: 30,
+    fontWeight: '800',
+    color: GDS_COLORS.textPrimary,
+    letterSpacing: 0.6,
+    marginBottom: 6,
+  },
+  brandSub: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: GDS_COLORS.textMuted,
+    letterSpacing: 0.8,
+  },
+  accentBar: {
+    width: 56,
+    height: 3.5,
+    borderRadius: 2,
+    marginTop: 18,
+  },
+  footer: {
+    position: 'absolute',
+    bottom: 48,
+    alignItems: 'center',
+  },
+  footerText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: GDS_COLORS.textDim,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
   },
 });

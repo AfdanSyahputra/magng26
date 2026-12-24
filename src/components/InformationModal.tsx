@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Modal, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { GDS_COLORS } from '../theme/colors';
 
 interface Props {
   visible: boolean;
@@ -9,21 +10,36 @@ interface Props {
   type: 'faq' | 'privacy' | 'terms' | 'testimony';
 }
 
+const TYPE_META = {
+  faq: { icon: 'help-circle' as const, color: GDS_COLORS.emeraldSoft, bg: GDS_COLORS.emeraldTint, border: 'rgba(52, 211, 153, 0.3)' },
+  privacy: { icon: 'shield-checkmark' as const, color: GDS_COLORS.amberSoft, bg: GDS_COLORS.amberTint, border: 'rgba(251, 191, 36, 0.3)' },
+  terms: { icon: 'document-text' as const, color: GDS_COLORS.violetSoft, bg: GDS_COLORS.violetTint, border: 'rgba(167, 139, 250, 0.3)' },
+  testimony: { icon: 'star' as const, color: GDS_COLORS.redSoft, bg: GDS_COLORS.redTint, border: 'rgba(248, 113, 113, 0.3)' },
+};
+
 export default function InformationModal({ visible, onClose, title, type }: Props) {
+  const meta = TYPE_META[type];
+
   return (
     <Modal visible={visible} animationType="slide" transparent={true}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          
+          <View style={styles.sheetHandle} />
+
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{title}</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color="#fff" />
+            <View style={styles.headerTitleRow}>
+              <View style={[styles.headerIconBox, { backgroundColor: meta.bg, borderColor: meta.border }]}>
+                <Ionicons name={meta.icon} size={18} color={meta.color} />
+              </View>
+              <Text style={styles.modalTitle} numberOfLines={1}>{title}</Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.8}>
+              <Ionicons name="close" size={18} color={GDS_COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
-            
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+
             {/* 1. FAQ */}
             {type === 'faq' && (
               <View>
@@ -78,7 +94,6 @@ export default function InformationModal({ visible, onClose, title, type }: Prop
             )}
 
           </ScrollView>
-
         </View>
       </View>
     </Modal>
@@ -86,17 +101,87 @@ export default function InformationModal({ visible, onClose, title, type }: Prop
 }
 
 const styles = StyleSheet.create({
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.75)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: '#0b0f19', borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '85%', padding: 24, borderWidth: 1, borderColor: '#1f2937' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, borderBottomWidth: 1, borderBottomColor: '#1e293b', paddingBottom: 15 },
-  modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#fff' },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#1f2937', justifyContent: 'center', alignItems: 'center' },
-  textBox: { backgroundColor: '#111827', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: '#1f2937' },
-  textBody: { fontSize: 12, color: '#94a3b8', lineHeight: 20 },
-  faqItem: { backgroundColor: '#111827', padding: 16, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: '#1f2937' },
-  faqQ: { fontSize: 13, fontWeight: 'bold', color: '#60a5fa', marginBottom: 6 },
-  faqA: { fontSize: 12, color: '#94a3b8', lineHeight: 18 },
-  testiCard: { backgroundColor: '#111827', padding: 16, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: '#1f2937' },
-  testiName: { fontSize: 13, fontWeight: 'bold', color: '#34d399', marginBottom: 6 },
-  testiText: { fontSize: 12, color: '#94a3b8', lineHeight: 18, fontStyle: 'italic' },
+  modalOverlay: { flex: 1, backgroundColor: GDS_COLORS.overlay, justifyContent: 'flex-end' },
+  modalContent: {
+    backgroundColor: GDS_COLORS.bgElevated,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    maxHeight: '86%',
+    paddingHorizontal: 22,
+    paddingTop: 12,
+    paddingBottom: 26,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: GDS_COLORS.border,
+  },
+  sheetHandle: {
+    width: 42,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(148, 163, 184, 0.3)',
+    alignSelf: 'center',
+    marginBottom: 16,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: GDS_COLORS.borderSubtle,
+    paddingBottom: 14,
+    gap: 10,
+  },
+  headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+  headerIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalTitle: { fontSize: 16.5, fontWeight: '800', color: GDS_COLORS.textPrimary, flexShrink: 1 },
+  closeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: GDS_COLORS.surfaceMuted,
+    borderWidth: 1,
+    borderColor: GDS_COLORS.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollContent: { paddingBottom: 12 },
+  textBox: {
+    backgroundColor: GDS_COLORS.surface,
+    padding: 18,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: GDS_COLORS.border,
+  },
+  textBody: { fontSize: 13, color: GDS_COLORS.textSecondary, lineHeight: 21 },
+  faqItem: {
+    backgroundColor: GDS_COLORS.surface,
+    padding: 16,
+    borderRadius: 18,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: GDS_COLORS.border,
+  },
+  faqQ: { fontSize: 13.5, fontWeight: '700', color: GDS_COLORS.blueSoft, marginBottom: 7, lineHeight: 19 },
+  faqA: { fontSize: 12.5, color: GDS_COLORS.textSecondary, lineHeight: 19 },
+  testiCard: {
+    backgroundColor: GDS_COLORS.surface,
+    padding: 18,
+    borderRadius: 18,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: GDS_COLORS.border,
+    borderLeftWidth: 3,
+    borderLeftColor: GDS_COLORS.emeraldSoft,
+  },
+  testiName: { fontSize: 13.5, fontWeight: '800', color: GDS_COLORS.emeraldSoft, marginBottom: 8 },
+  testiText: { fontSize: 12.5, color: GDS_COLORS.textSecondary, lineHeight: 20, fontStyle: 'italic' },
 });

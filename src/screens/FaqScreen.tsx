@@ -1,30 +1,38 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
-  TouchableOpacity, 
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
   Linking,
-  SafeAreaView
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { GDS_COLORS, GDS_GRADIENTS } from '../theme/colors';
 
 // 1. Kita buat komponen untuk setiap item FAQ (Accordion)
 const FaqItem = ({ question, answer }: { question: string, answer: string }) => {
   const [isActive, setIsActive] = useState(false);
 
   return (
-    <TouchableOpacity 
-      style={[styles.faqItem, isActive && styles.faqItemActive]} 
+    <TouchableOpacity
+      style={[styles.faqItem, isActive && styles.faqItemActive]}
       onPress={() => setIsActive(!isActive)}
-      activeOpacity={0.8}
+      activeOpacity={0.82}
     >
       <View style={styles.faqQuestionContainer}>
-        <Text style={styles.faqQuestion}>{question}</Text>
-        {/* Menggunakan teks panah sederhana sebagai pengganti icon bootstrap */}
-        <Text style={styles.icon}>{isActive ? '▲' : '▼'}</Text>
+        <Text style={[styles.faqQuestion, isActive && styles.faqQuestionActive]}>{question}</Text>
+        <View style={[styles.chevronCircle, isActive && styles.chevronCircleActive]}>
+          <Ionicons
+            name={isActive ? 'chevron-up' : 'chevron-down'}
+            size={15}
+            color={isActive ? '#fff' : GDS_COLORS.blueSoft}
+          />
+        </View>
       </View>
-      
+
       {isActive && (
         <View style={styles.faqAnswerContainer}>
           <Text style={styles.faqAnswer}>{answer}</Text>
@@ -85,138 +93,185 @@ export default function FaqScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        
-        {/* Placeholder untuk Header / Navigasi nantinya */}
-        {/* <Header /> */}
+    <LinearGradient colors={GDS_GRADIENTS.pageBg} style={styles.gradientBg}>
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
-        {/* Page Header (Pengganti Gradient background) */}
-        <View style={styles.pageHeader}>
-          <Text style={styles.headerTitle}>Frequently Asked Questions</Text>
-          <Text style={styles.headerSubtitle}>Temukan jawaban untuk pertanyaan yang sering diajukan</Text>
-        </View>
+          {/* Page Header */}
+          <LinearGradient
+            colors={GDS_GRADIENTS.profileBanner}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.pageHeader}
+          >
+            <View style={styles.headerIconCircle}>
+              <Ionicons name="help-circle-outline" size={28} color="#fff" />
+            </View>
+            <Text style={styles.headerTitle}>Frequently Asked Questions</Text>
+            <Text style={styles.headerSubtitle}>Temukan jawaban untuk pertanyaan yang sering diajukan</Text>
+          </LinearGradient>
 
-        {/* Content Section */}
-        <View style={styles.contentSection}>
-          {faqData.map((item, index) => (
-            <FaqItem key={index} question={item.q} answer={item.a} />
-          ))}
+          {/* Content Section */}
+          <View style={styles.contentSection}>
+            {faqData.map((item, index) => (
+              <FaqItem key={index} question={item.q} answer={item.a} />
+            ))}
 
-          {/* Contact Sales Section */}
-          <View style={styles.faqContact}>
-            <Text style={styles.contactTitle}>Masih Ada Pertanyaan?</Text>
-            <Text style={styles.contactSubtitle}>Hubungi tim kami untuk informasi lebih lanjut</Text>
-            
-            <TouchableOpacity style={styles.waButton} onPress={handleWhatsApp}>
-              <Text style={styles.waButtonText}>Chat dengan Sales</Text>
-            </TouchableOpacity>
+            {/* Contact Sales Section */}
+            <LinearGradient
+              colors={GDS_GRADIENTS.heroCard}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.faqContact}
+            >
+              <Text style={styles.contactTitle}>Masih Ada Pertanyaan?</Text>
+              <Text style={styles.contactSubtitle}>Hubungi tim kami untuk informasi lebih lanjut</Text>
+
+              <TouchableOpacity onPress={handleWhatsApp} activeOpacity={0.85} style={styles.waButtonWrap}>
+                <LinearGradient
+                  colors={GDS_GRADIENTS.brandBtn}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.waButton}
+                >
+                  <Ionicons name="logo-whatsapp" size={18} color="#fff" />
+                  <Text style={styles.waButtonText}>Chat dengan Sales</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </LinearGradient>
           </View>
-        </View>
-        
-        {/* Catatan: Bagian Footer panjang dihilangkan karena di mobile app biasanya diganti dengan Bottom Navigation Bar */}
 
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
-// 3. Terjemahan CSS ke StyleSheet React Native
+// 3. StyleSheet React Native
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8f9fa',
-  },
+  gradientBg: { flex: 1 },
+  container: { flex: 1 },
+  scrollContent: { paddingBottom: 32 },
   pageHeader: {
-    backgroundColor: '#0033CC', // Menggunakan warna primary GDS
-    paddingVertical: 40,
-    paddingHorizontal: 20,
+    paddingVertical: 34,
+    paddingHorizontal: 22,
     alignItems: 'center',
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+  headerIconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.24)',
   },
   headerTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '800',
-    color: 'white',
+    color: '#fff',
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.82)',
     textAlign: 'center',
+    lineHeight: 18,
   },
   contentSection: {
     padding: 20,
   },
   faqItem: {
-    backgroundColor: 'white',
-    padding: 15,
+    backgroundColor: GDS_COLORS.surface,
+    padding: 16,
     marginBottom: 12,
-    borderRadius: 10,
-    elevation: 2, // Shadow untuk Android
-    shadowColor: '#000', // Shadow untuk iOS
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: GDS_COLORS.border,
   },
   faqItemActive: {
-    borderColor: '#0033CC',
-    borderWidth: 1,
+    borderColor: 'rgba(96, 165, 250, 0.45)',
+    backgroundColor: GDS_COLORS.surfaceAlt,
   },
   faqQuestionContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 12,
   },
   faqQuestion: {
     flex: 1,
     fontWeight: '700',
-    color: '#0033CC',
-    fontSize: 15,
-    paddingRight: 10,
+    color: GDS_COLORS.textPrimary,
+    fontSize: 13.5,
+    lineHeight: 19,
   },
-  icon: {
-    color: '#0033CC',
-    fontWeight: 'bold',
+  faqQuestionActive: {
+    color: GDS_COLORS.blueSoft,
+  },
+  chevronCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: GDS_COLORS.blueTint,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  chevronCircleActive: {
+    backgroundColor: GDS_COLORS.blue,
   },
   faqAnswerContainer: {
-    marginTop: 15,
-    paddingTop: 15,
+    marginTop: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: GDS_COLORS.borderSubtle,
   },
   faqAnswer: {
-    color: '#2c3e50',
-    lineHeight: 22,
-    fontSize: 14,
+    color: GDS_COLORS.textSecondary,
+    lineHeight: 20,
+    fontSize: 12.5,
   },
   faqContact: {
     alignItems: 'center',
-    marginTop: 40,
-    marginBottom: 40,
+    marginTop: 18,
+    padding: 24,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: GDS_COLORS.border,
   },
   contactTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#2c3e50',
-    marginBottom: 5,
+    fontSize: 17,
+    fontWeight: '800',
+    color: GDS_COLORS.textPrimary,
+    marginBottom: 6,
   },
   contactSubtitle: {
-    color: '#666',
-    marginBottom: 20,
+    fontSize: 12.5,
+    color: GDS_COLORS.textMuted,
+    marginBottom: 18,
+    textAlign: 'center',
+  },
+  waButtonWrap: {
+    width: '100%',
+    borderRadius: 14,
   },
   waButton: {
-    backgroundColor: '#0047AB',
-    paddingVertical: 15,
-    paddingHorizontal: 30,
-    borderRadius: 10,
-    elevation: 3,
+    flexDirection: 'row',
+    paddingVertical: 14,
+    paddingHorizontal: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
   waButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 16,
-  }
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 14,
+  },
 });
